@@ -4,6 +4,32 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-EE4C2C.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+> [!WARNING]
+> **A v2 revision is in progress, and several claims in this README (v1) do not hold.**
+> I re-ran the v1 study under a stricter protocol: multiple seeds and data realizations, model selection without labels, matched baselines, paired confidence intervals, and a pre-registered test. The revised code and reports will be published on the `revision-v2` branch with the v2 preprint. Until then, please don't rely on the v1 numbers below.
+>
+> **What does not hold from v1**
+> - **Table 1 is not reproducible.** No run in the repo produces the published values. The architecture search (`universal_nas.py`) selected configurations by ARI against the true labels. At seed 42, SBI-KAN gives 0.6561. Over seeds 0–9 it gives 0.223 ± 0.186 and ranks 4th of 6.
+> - **The Table 1 training objective cannot be learned from its inputs.** Predicting the next sample from |FFT| fails because the magnitude spectrum discards phase. Untrained models cluster about as well as trained ones on that task.
+> - **The orthogonal frame does not regularize the bottleneck.** An unconstrained linear layer before V absorbs it exactly, and learned, frozen and removed V give indistinguishable results. The "Rigidity of the Orthogonal Frame" claim is withdrawn.
+> - **On the revised synthetic protocol**, a trained SBIU does not exceed the best no-learning baseline (k-means, GMM or dictionary learning on the spectrum).
+> - **EEG.** The v1 Table 2 cross-tab reproduces exactly. The >90% seizure purity holds across seeds (0.910 ± 0.024), but the seizure world is chosen after the fact using labels, and plain k-means with k = 10 matches it (0.917) with higher recall.
+> - **ECG.** The ECG results were not re-evaluated and are withdrawn. The QRS-width metric was not a valid QRS measure.
+> - **Figures 1–3.** The 5 Hz regime sits at the Nyquist frequency, the tuning sweep used the wrong sampling interval (frequency axis off by 0.9×), and the claim that V converges to a permutation is withdrawn.
+> - **Lean 4.** The Lean file checks only elementary lemmas, not the main results. v2 drops the formal-verification claim.
+> - **Kraus channel collapse.** This holds only for channels diagonal in the pointer basis. General channels turn the readout into a POVM.
+>
+> **What v2 adds**
+> - An exact characterization of the unit. It realizes every quadratic form in the Fourier encoding, and it is dense on an interval if and only if the interval is shorter than 2π/ω₀. v2 also gives a convergence rate, the gauge freedom of the "worlds" with a canonical fix, and exact occupancy and resolution bounds.
+> - A proof that, in a bottleneck, the orthogonal frame changes only optimization (it acts as a preconditioner), not the function class.
+> - An account of the evaluation pitfalls in v1, and a pre-registered rank-r extension test. That test did not meet its criteria, and it is reported in full.
+>
+> The original v1 README follows unchanged, apart from a formatting fix.
+
+---
+
+## Original v1 README (superseded where noted above)
+
 **Official PyTorch Implementation for the paper:**  
 *Spectral Basis Interpretable Unit: A Learned Orthogonal Projection Module for Interpretable Function Approximation and Unsupervised Regime Discovery*
 
@@ -190,6 +216,7 @@ lake exe cache get
 
 # 4. Build and verify all formal proofs
 lake build
+```
 
 All formal proof scripts are located in `src/math/Math.lean`.
 
@@ -217,20 +244,22 @@ All formal proof scripts are located in `src/math/Math.lean`.
 
 ## 📝 Citation
 
-If you find this architecture, the Riemannian optimization insights, or the Kraus Collapse proof useful in your research, please cite our work:
+If you use this work, please cite the preprint:
 
 ```bibtex
-@misc{mohammadi_2026_21710382,
+@misc{mohammadi2026sbiu,
   author       = {Mohammadi, Kiarash},
-  title        = {Spectral Basis Interpretable Unit: A Learned
-                   Orthogonal Projection Module for Interpretable
-                   Function Approximation and Unsupervised Regime
-                   Discovery
-                  },
-  month        = jul,
-  year         = 2026,
-  publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.21710382},
-  url          = {https://doi.org/10.5281/zenodo.21710382},
+  title        = {Spectral Basis Interpretable Unit: A Learned Orthogonal
+                  Projection Module for Interpretable Function Approximation
+                  and Unsupervised Regime Discovery},
+  howpublished = {Research Square preprint, Version 1},
+  publisher    = {Research Square},
+  month        = aug,
+  year         = {2026},
+  doi          = {10.21203/rs.3.rs-10784713/v1},
+  url          = {https://doi.org/10.21203/rs.3.rs-10784713/v1},
+  note         = {Posted 25 August 2026}
 }
 ```
+
+The code archive for v1 is on Zenodo: [10.5281/zenodo.21710382](https://doi.org/10.5281/zenodo.21710382).
